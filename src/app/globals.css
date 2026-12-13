@@ -1,0 +1,110 @@
+/*
+ * The ONLY stylesheet. It holds design tokens, never component styles.
+ *   :root / .dark   token values (light / dark, next-themes "class" mode)
+ *   @theme inline   exposes tokens as Tailwind utilities (bg-primary, text-muted-foreground, ...)
+ *   @layer base     element defaults
+ * Components use semantic utilities only — never hex codes or raw palette values.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* BrewFlow brand (coffee-web/.brand/brand-guideline.md): Primary Green primary, Cream muted,
+     Dark Espresso headings, Charcoal text, dashboard background #FAFAFA, radius 10px. */
+  --radius: 0.625rem;
+  --background: #fafafa;
+  --foreground: #222222;
+  --heading: #3b2416;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --primary: #4e8b3a;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f3ee;
+  --secondary-foreground: #3b2416;
+  --muted: #f7f3ee;
+  --muted-foreground: #666666;
+  --accent: #ddefd5;
+  --accent-foreground: #26441d;
+  --destructive: #c10015;
+  --destructive-foreground: #ffffff;
+  --success: #2f7a22;
+  --warning: #8a5e00;
+  --border: #ececec;
+  --input: #dcd8d3;
+  --ring: #4e8b3a;
+}
+
+.dark {
+  --background: #14100d;
+  --foreground: #f2ebe4;
+  --heading: #f7f3ee;
+  --card: #1e1814;
+  --card-foreground: #f2ebe4;
+  --popover: #1e1814;
+  --popover-foreground: #f2ebe4;
+  --primary: #63b246;
+  --primary-foreground: #14100d;
+  --secondary: #26201b;
+  --secondary-foreground: #f2ebe4;
+  --muted: #26201b;
+  --muted-foreground: #b9ada1;
+  --accent: #26381f;
+  --accent-foreground: #ddefd5;
+  --destructive: #ff7a85;
+  --destructive-foreground: #14100d;
+  --success: #63b246;
+  --warning: #f2c037;
+  --border: #2f2822;
+  --input: #403a35;
+  --ring: #63b246;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --color-heading: var(--heading);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    color: var(--color-heading);
+  }
+}

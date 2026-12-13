@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { RewardsView } from "./rewards-view";
+
+export const metadata: Metadata = { title: "Reward" };
+
+export default function RewardsPage() {
+  return <RewardsView />;
+}

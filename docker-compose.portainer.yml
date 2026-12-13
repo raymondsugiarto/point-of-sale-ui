@@ -1,0 +1,15 @@
+version: "3.7"
+services:
+  brewflow-web:
+    container_name: brewflow-web
+    hostname: brewflow-web
+    image: ghcr.io/${IMAGE_OWNER:-raymondsugiarto}/brewflow-web:latest
+    ports:
+      - "3060:3060"
+    restart: unless-stopped
+    networks:
+      - platform
+
+networks:
+  platform:
+    external: true
