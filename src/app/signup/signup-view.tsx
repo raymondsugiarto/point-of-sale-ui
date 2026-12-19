@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2Icon, GiftIcon, MapPinIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { BrewFlowLogo } from "@/components/brand/brewflow-logo";
 import { useBranding } from "@/hooks/use-branding";
@@ -65,6 +66,15 @@ export function SignUpView() {
               <div className="mt-6">
                 <SignUpForm onDone={setDone} />
               </div>
+              <p className="mt-6 text-sm text-muted-foreground">
+                Staf atau driver?{" "}
+                <Link
+                  href="/login"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Masuk di sini
+                </Link>
+              </p>
             </>
           )}
         </div>
