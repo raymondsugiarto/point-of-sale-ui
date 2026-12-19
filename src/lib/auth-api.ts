@@ -21,6 +21,20 @@ export interface LoginOutput {
   user: SessionUserOutput;
 }
 
+export interface SignUpInput {
+  business_name: string;
+  full_name: string;
+  /** Indonesian mobile number, e.g. 0812-3456-7890 (WhatsApp). */
+  phone: string;
+  username: string;
+  password: string;
+}
+
+export interface SignUpOutput {
+  organization: { id: string; name: string; timezone: string; status: string };
+  user: { id: string; full_name: string; phone: string; username: string; roles: string[] };
+}
+
 export interface ChangePasswordInput {
   current_password: string;
   new_password: string;
@@ -58,6 +72,11 @@ export const authApi = {
   /** Admin Console sign-in (organization users, bound to the request's domain). */
   async login(input: LoginInput): Promise<LoginOutput> {
     return unwrap(await api.post<LoginOutput>(`${ROOT}/login`, input, { token: null }));
+  },
+
+  /** Public business-owner sign-up: creates the organization and its first admin (no token). */
+  async signUp(input: SignUpInput): Promise<SignUpOutput> {
+    return unwrap(await api.post<SignUpOutput>(`${ROOT}/sign-up`, input, { token: null }));
   },
 
   /** Platform Console sign-in (platform users). */
