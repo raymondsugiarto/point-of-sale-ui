@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { MapPinIcon, PackageCheckIcon, SparklesIcon } from "lucide-react";
-import { BrewFlowLogo } from "@/components/brand/brewflow-logo";
+import { KasirBijakLogo } from "@/components/brand/kasirbijak-logo";
 import { LoginForm } from "@/components/console/login-form";
 import { useBranding } from "@/hooks/use-branding";
 import { authApi } from "@/lib/auth-api";
@@ -15,7 +16,7 @@ const PERKS = [
 /** /login: Admin Console sign-in (Admin Organisasi and drivers). */
 export function LoginView() {
   const branding = useBranding();
-  // On an organization's own domain its name replaces the BrewFlow wordmark.
+  // On an organization's own domain its name replaces the KasirBijak wordmark.
   const org = branding.status === "ready" ? branding.organization : null;
 
   return (
@@ -43,7 +44,7 @@ export function LoginView() {
 
       <main className="flex flex-col px-4 py-6 sm:px-8">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-          <BrewFlowLogo name={org?.name} className="text-xl" />
+          <KasirBijakLogo name={org?.name} className="text-xl" />
           <h1 className="mt-8 text-2xl font-bold">Selamat datang kembali</h1>
           <p className="mt-1 text-muted-foreground">
             {org
@@ -53,6 +54,15 @@ export function LoginView() {
           <div className="mt-6">
             <LoginForm submit={authApi.login} homeHref="/admin" />
           </div>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Pelanggan baru?{" "}
+            <Link
+              href="/signup"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Daftar di sini
+            </Link>
+          </p>
         </div>
       </main>
     </div>
