@@ -11,7 +11,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* BrewFlow brand (coffee-web/.brand/brand-guideline.md): Primary Green primary, Cream muted,
+  /* KasirBijak brand (coffee-web/.brand/brand-guideline.md): Primary Green primary, Cream muted,
      Dark Espresso headings, Charcoal text, dashboard background #FAFAFA, radius 10px. */
   --radius: 0.625rem;
   --background: #fafafa;

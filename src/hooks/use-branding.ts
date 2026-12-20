@@ -16,7 +16,7 @@ function loadBranding(): Promise<BrandingOrganization | null> {
   pending ??= authApi
     .branding()
     .then((out) => out.organization)
-    // API unreachable: plain BrewFlow branding; the login form shows the real error.
+    // API unreachable: plain KasirBijak branding; the login form shows the real error.
     .catch(() => null)
     .then((organization) => {
       resolved = { status: "ready", organization };
@@ -25,7 +25,7 @@ function loadBranding(): Promise<BrandingOrganization | null> {
   return pending;
 }
 
-/** The organization whose own domain the browser is on (null = plain BrewFlow). */
+/** The organization whose own domain the browser is on (null = plain KasirBijak). */
 export function useBranding(): BrandingState {
   const [state, setState] = React.useState<BrandingState>(resolved ?? { status: "loading" });
   React.useEffect(() => {

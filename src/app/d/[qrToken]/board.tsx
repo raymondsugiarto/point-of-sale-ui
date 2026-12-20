@@ -12,7 +12,7 @@ import {
   type DriverInfoOutput,
 } from "@/lib/customer-api";
 import { formatRupiah } from "@/lib/format";
-import { BrewFlowLogo } from "@/components/brand/brewflow-logo";
+import { KasirBijakLogo } from "@/components/brand/kasirbijak-logo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ItemList } from "./item-list";
@@ -71,7 +71,7 @@ export function Board({ qrToken, driver, customer, onCustomer, onSignOut }: Boar
   return (
     <div className="flex min-h-screen flex-col gap-5 p-4 pb-28">
       <header className="flex items-center justify-between gap-2">
-        <BrewFlowLogo name={driver.organization_name} />
+        <KasirBijakLogo name={driver.organization_name} />
         <Button variant="ghost" size="sm" onClick={onSignOut} aria-label="Keluar">
           <LogOutIcon aria-hidden />
           Keluar

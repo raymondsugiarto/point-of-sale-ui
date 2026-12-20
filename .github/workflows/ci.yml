@@ -12,7 +12,7 @@
 # file stays focused on correctness checks.
 # ----------------------------------------------------------------------------
 
-name: BrewFlow Web CI
+name: KasirBijak Web CI
 
 on:
   push:

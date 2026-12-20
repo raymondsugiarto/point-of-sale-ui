@@ -13,8 +13,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: { default: "BrewFlow", template: "%s · BrewFlow" },
-  description: "BrewFlow — Coffee Business OS. Manage Today. Grow Tomorrow.",
+  title: { default: "KasirBijak", template: "%s · KasirBijak" },
+  description: "KasirBijak — Coffee Business OS. Manage Today. Grow Tomorrow.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

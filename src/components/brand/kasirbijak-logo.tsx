@@ -1,19 +1,19 @@
 import { CoffeeIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface BrewFlowLogoProps {
+interface KasirBijakLogoProps {
   /** Console name shown after the wordmark, e.g. "Platform". */
   subBrand?: string;
-  /** Wordmark text; defaults to BrewFlow (an organization's name on its own domain). */
+  /** Wordmark text; defaults to KasirBijak (an organization's name on its own domain). */
   name?: string;
   className?: string;
 }
 
 /**
- * BrewFlow lockup: a rounded Primary Green tile with a cup plus the wordmark in the heading font.
+ * KasirBijak lockup: a rounded Primary Green tile with a cup plus the wordmark in the heading font.
  * Flat and minimal per the brand guideline — no gradients, no vintage coffee styling.
  */
-export function BrewFlowLogo({ subBrand, name = "BrewFlow", className }: BrewFlowLogoProps) {
+export function KasirBijakLogo({ subBrand, name = "KasirBijak", className }: KasirBijakLogoProps) {
   return (
     <span
       role="img"

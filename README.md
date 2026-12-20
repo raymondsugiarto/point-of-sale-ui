@@ -1,6 +1,6 @@
 # point-of-sale-ui
 
-Web console of **BrewFlow — the operating system for coffee businesses** (Next.js 16 · React 19 · shadcn/ui on Base UI · Tailwind v4).
+Web console of **KasirBijak — the operating system for coffee businesses** (Next.js 16 · React 19 · shadcn/ui on Base UI · Tailwind v4).
 Built on `react-nextjs-baseline` ([`docs/react-nextjs-standards.md`](docs/react-nextjs-standards.md)). API: [`../point-of-sale-api`](../point-of-sale-api).
 
 | Route                                                        | Who                      | What                                                                                     |
