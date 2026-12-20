@@ -27,12 +27,16 @@ export interface ItemVariantOutput {
   is_active: boolean;
   /** Whole rupiah the item charges on top of its price per unit sold in this variant. */
   extra_price: number;
+  /** Rupiah per cup for this variant; null = follows the item's commission. */
+  commission: number | null;
 }
 
 /** Picks a variant for an item and the rupiah it adds to the item's price. */
 export interface ItemVariantInput {
   variant_id: string;
   extra_price: number;
+  /** null or omitted = follows the item's commission. PATCH replaces the list, so resend kept values. */
+  commission?: number | null;
 }
 
 export interface ItemOutput {

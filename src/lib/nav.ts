@@ -8,6 +8,7 @@ import {
   ReceiptTextIcon,
   UsersRoundIcon,
   WalletIcon,
+  ShoppingCartIcon,
   TruckIcon,
   UsersIcon,
   ShieldIcon,
@@ -30,6 +31,7 @@ export interface NavItem {
 export const ADMIN_NAV: NavItem[] = [
   { title: "Beranda", href: "/admin", icon: HomeIcon, exact: true },
   { title: "Sesi stok", href: "/admin/stock-sessions", icon: TruckIcon },
+  { title: "Kasir", href: "/admin/cashier", icon: ShoppingCartIcon },
   { title: "Pesanan", href: "/admin/orders", icon: ReceiptTextIcon },
   { title: "Pelanggan", href: "/admin/customers", icon: UsersRoundIcon },
   { title: "Poin item", href: "/admin/points", icon: StarIcon },

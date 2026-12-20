@@ -46,7 +46,18 @@ const schema = z.object({
   cost_price: money,
   commission: money,
   is_active: z.boolean(),
-  variants: z.array(z.object({ variant_id: z.string(), extra_price: money })),
+  variants: z.array(
+    z.object({
+      variant_id: z.string(),
+      extra_price: money,
+      // Empty = follows the item's commission.
+      commission: z
+        .string()
+        .trim()
+        .regex(/^\d*$/, "Isi dengan angka")
+        .transform((v) => (v === "" ? null : Number(v))),
+    }),
+  ),
 });
 type FormInput = z.input<typeof schema>;
 type FormOutput = z.output<typeof schema>;
@@ -112,13 +123,20 @@ export function ItemFormDialog({
       cost_price: item?.cost_price ?? 0,
       commission: item?.commission ?? 0,
       is_active: item?.is_active ?? true,
-      variants: item?.variants.map((v) => ({ variant_id: v.id, extra_price: v.extra_price })) ?? [],
+      variants:
+        item?.variants.map((v) => ({
+          variant_id: v.id,
+          extra_price: v.extra_price,
+          commission: v.commission === null ? "" : String(v.commission),
+        })) ?? [],
     });
   }, [open, item, reset]);
 
   async function onSubmit(v: FormOutput) {
     setFormError(null);
-    const input = { ...v, category_id: v.category_id === NO_CATEGORY ? "" : v.category_id };
+    // The API rejects an empty category_id, so leave it out unless a category is chosen.
+    const { category_id, ...rest } = v;
+    const input = category_id === NO_CATEGORY ? rest : { ...rest, category_id };
     try {
       if (item) await itemApi.update(item.id, input);
       else await itemApi.create(input);
@@ -154,7 +172,8 @@ export function ItemFormDialog({
         <DialogHeader>
           <DialogTitle>{editing ? "Ubah item" : "Tambah item"}</DialogTitle>
           <DialogDescription>
-            Harga dalam rupiah per unit. Komisi adalah bagian driver per unit terjual.
+            Harga dalam rupiah per unit. Komisi adalah bagian driver per cup terjual, dibayar mulai
+            cup ke-N sesuai pengaturan gaji.
           </DialogDescription>
         </DialogHeader>
 
@@ -232,12 +251,14 @@ export function ItemFormDialog({
               <legend className="text-sm font-medium">Varian</legend>
               <p className="text-xs text-muted-foreground">
                 Rasa yang bisa dipilih saat item ini terjual, dengan tambahan harga per unit (0 =
-                tanpa tambahan). Stok tetap dibawa per item.
+                tanpa tambahan). Komisi per cup dikosongkan = ikut komisi item. Stok tetap dibawa
+                per item.
               </p>
               <div className="space-y-2">
                 {variants.map((v) => {
                   const index = picked.fields.findIndex((f) => f.variant_id === v.id);
                   const extraError = errors.variants?.[index]?.extra_price?.message;
+                  const commissionError = errors.variants?.[index]?.commission?.message;
                   return (
                     <div key={v.id} className="flex flex-wrap items-center gap-2">
                       <Checkbox
@@ -245,7 +266,7 @@ export function ItemFormDialog({
                         checked={index >= 0}
                         onCheckedChange={(on) => {
                           if (on === true && index < 0) {
-                            picked.append({ variant_id: v.id, extra_price: 0 });
+                            picked.append({ variant_id: v.id, extra_price: 0, commission: "" });
                           } else if (on !== true && index >= 0) {
                             picked.remove(index);
                           }
@@ -269,6 +290,20 @@ export function ItemFormDialog({
                             {...register(`variants.${index}.extra_price`)}
                           />
                           <FieldError>{extraError}</FieldError>
+                        </div>
+                      ) : null}
+                      {index >= 0 ? (
+                        <div className="w-40">
+                          <Input
+                            inputMode="numeric"
+                            className="text-base sm:text-sm"
+                            startAdornment={<span className="text-xs">Komisi Rp</span>}
+                            placeholder="Ikut item"
+                            aria-label={`Komisi ${v.name}`}
+                            aria-invalid={!!commissionError}
+                            {...register(`variants.${index}.commission`)}
+                          />
+                          <FieldError>{commissionError}</FieldError>
                         </div>
                       ) : null}
                     </div>

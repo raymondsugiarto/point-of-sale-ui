@@ -1,6 +1,6 @@
 # point-of-sale-ui
 
-BrewFlow web (Admin Console, Platform Console; customer pages come in PRD phase 3). Product: `../docs/PRD.md`.
+KasirBijak web (Admin Console, Platform Console; customer pages come in PRD phase 3). Product: `../docs/PRD.md`.
 Brand: `../coffee-web/.brand/brand-guideline.md` (also `../AGENTS.md`).
 
 Before writing or changing code in any language, read the matching standard in
@@ -25,6 +25,6 @@ If the standard and a request conflict, say so and ask; do not silently deviate.
   `src/app/globals.css` (Primary Green `#4E8B3A`, Cream, Dark Espresso, dashboard `#FAFAFA`, radius 10px). No `style`, `<style>` or CSS imports.
 - API: `lib/api.ts` is the only `fetch`; DTO types in `lib/<entity>-api.ts` mirror the backend names and snake_case fields. Two sessions: `console: "admin" | "platform"` picks the stored token.
 - Menu: `lib/nav.ts`; page access: `lib/permissions.ts` (the API stays the source of truth and answers 403). Sidebar icons are resolved on the client (`console-layout.tsx`), never passed from a server layout.
-- Copy: Indonesian by default, friendly imperative; never call BrewFlow a generic POS.
+- Copy: Indonesian by default, friendly imperative; never call KasirBijak a generic POS.
 - Known caveat: white on Primary Green is about 4.1:1 (below AA for small text); keep button labels at 14px medium or larger and ask the owner before changing the brand colour.
 - Before reporting done: `pnpm check && pnpm build` (Node 22).

@@ -7,7 +7,11 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import { driverApi, type DriverOutput } from "@/lib/driver-api";
 import { itemApi, type ItemOutput } from "@/lib/item-api";
+import { sortItems } from "@/lib/item-sort";
 import { stockSessionApi } from "@/lib/stock-session-api";
+import { useItemView } from "@/hooks/use-item-view";
+import { ItemViewToolbar } from "./item-view-toolbar";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,6 +55,11 @@ export function StartSessionDialog({
   const [driverId, setDriverId] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  const view = useItemView();
+  const shown = React.useMemo(
+    () => sortItems(items ?? [], view.sort, (it) => ({ name: it.name, price: it.price })),
+    [items, view.sort],
+  );
 
   React.useEffect(() => {
     if (!open) return;
@@ -150,26 +159,47 @@ export function StartSessionDialog({
             Belum ada item yang dijual. Minta admin menambahkannya di menu Item.
           </p>
         ) : (
-          <ul className="divide-y rounded-md border">
-            {(items ?? []).map((it) => (
-              <li key={it.id} className="flex items-center gap-3 px-3 py-2">
-                <Label htmlFor={`qty-${it.id}`} className="min-w-0 flex-1 font-normal">
-                  <span className="block truncate font-medium">{it.name}</span>
-                  <span className="text-xs text-muted-foreground">{formatRupiah(it.price)}</span>
-                </Label>
-                <Input
-                  id={`qty-${it.id}`}
-                  inputMode="numeric"
-                  placeholder="0"
-                  className="w-24 text-base sm:text-sm"
-                  value={qty[it.id] ?? ""}
-                  onChange={(e) =>
-                    setQty((prev) => ({ ...prev, [it.id]: e.target.value.replace(/\D/g, "") }))
-                  }
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ItemViewToolbar
+              sort={view.sort}
+              layout={view.layout}
+              onSort={view.setSort}
+              onLayout={view.setLayout}
+            />
+            <ul
+              className={cn(
+                view.layout === "grid" ? "grid grid-cols-2 gap-2" : "divide-y rounded-md border",
+              )}
+            >
+              {shown.map((it) => (
+                <li
+                  key={it.id}
+                  className={cn(
+                    "flex gap-3 px-3 py-2",
+                    view.layout === "grid" ? "flex-col rounded-md border" : "items-center",
+                  )}
+                >
+                  <Label htmlFor={`qty-${it.id}`} className="min-w-0 flex-1 font-normal">
+                    <span className="block truncate font-medium">{it.name}</span>
+                    <span className="text-xs text-muted-foreground">{formatRupiah(it.price)}</span>
+                  </Label>
+                  <Input
+                    id={`qty-${it.id}`}
+                    inputMode="numeric"
+                    placeholder="0"
+                    className={cn(
+                      "text-base sm:text-sm",
+                      view.layout === "grid" ? "w-full" : "w-24",
+                    )}
+                    value={qty[it.id] ?? ""}
+                    onChange={(e) =>
+                      setQty((prev) => ({ ...prev, [it.id]: e.target.value.replace(/\D/g, "") }))
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
 
         <div className="space-y-2">

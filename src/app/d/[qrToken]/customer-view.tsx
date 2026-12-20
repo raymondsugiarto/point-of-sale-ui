@@ -10,7 +10,7 @@ import {
   type CustomerOutput,
   type DriverInfoOutput,
 } from "@/lib/customer-api";
-import { BrewFlowLogo } from "@/components/brand/brewflow-logo";
+import { KasirBijakLogo } from "@/components/brand/kasirbijak-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthCard } from "./auth-card";
 import { Board } from "./board";
@@ -93,7 +93,7 @@ export function CustomerView({ qrToken }: CustomerViewProps) {
   if (state.kind === "out") {
     return (
       <div className="flex min-h-screen flex-col gap-6 p-4 pt-10">
-        <BrewFlowLogo name={state.driver.organization_name} />
+        <KasirBijakLogo name={state.driver.organization_name} />
         <div>
           <h1 className="text-2xl font-semibold">Pesan kopi, ambil di lokasi driver.</h1>
           <p className="mt-1 text-sm text-muted-foreground">

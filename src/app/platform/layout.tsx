@@ -3,7 +3,7 @@ import { AuthProvider } from "@/components/auth-provider";
 
 export const metadata: Metadata = {
   // The Platform Console is never white-labelled.
-  title: { absolute: "Platform · BrewFlow", template: "%s · Platform" },
+  title: { absolute: "Platform · KasirBijak", template: "%s · Platform" },
 };
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {

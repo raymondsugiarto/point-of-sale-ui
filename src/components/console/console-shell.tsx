@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, MenuIcon } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
-import { BrewFlowLogo } from "@/components/brand/brewflow-logo";
+import { KasirBijakLogo } from "@/components/brand/kasirbijak-logo";
 import { ChangePasswordDialog } from "@/components/console/change-password-dialog";
 import { ForbiddenState } from "@/components/console/forbidden-state";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ export function ConsoleShell({ nav, loginPath, subBrand, homeHref, children }: C
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card md:flex">
         <div className="flex h-16 items-center px-4">
           <Link href={homeHref} aria-label="Ke beranda" className="min-w-0">
-            <BrewFlowLogo name={orgName} subBrand={orgName ? undefined : subBrand} />
+            <KasirBijakLogo name={orgName} subBrand={orgName ? undefined : subBrand} />
           </Link>
         </div>
         <NavLinks items={visible} />
@@ -103,7 +103,7 @@ export function ConsoleShell({ nav, loginPath, subBrand, homeHref, children }: C
             <SheetContent side="left" className="w-72 border-r bg-card p-0">
               <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
               <div className="flex h-16 items-center px-4">
-                <BrewFlowLogo name={orgName} subBrand={orgName ? undefined : subBrand} />
+                <KasirBijakLogo name={orgName} subBrand={orgName ? undefined : subBrand} />
               </div>
               <NavLinks items={visible} onNavigate={() => setMenuOpen(false)} />
             </SheetContent>

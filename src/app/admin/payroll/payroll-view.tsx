@@ -5,6 +5,7 @@ import { useAuth } from "@/components/auth-provider";
 import { HistoryCard } from "./history-card";
 import { RulesCard } from "./rules-card";
 import { RunCard } from "./run-card";
+import { SettingsCard } from "./settings-card";
 
 export function PayrollView() {
   const { can } = useAuth();
@@ -17,11 +18,13 @@ export function PayrollView() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Gaji driver</h1>
         <p className="text-sm text-muted-foreground">
-          Komisi dari penjualan, uang makan, dan bonus target untuk sesi yang sudah selesai.
+          Komisi, uang makan, bonus kehadiran, bonus target, dan lembur untuk sesi yang sudah
+          selesai.
         </p>
       </div>
       {canManage ? <RunCard onSaved={() => setVersion((v) => v + 1)} /> : null}
       <HistoryCard canManage={canManage} version={version} />
+      <SettingsCard canManage={canManage} />
       <RulesCard canManage={canManage} />
     </div>
   );

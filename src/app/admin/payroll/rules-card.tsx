@@ -27,13 +27,30 @@ import { ConfirmDeleteDialog } from "../items/confirm-delete-dialog";
 
 const TYPES: { value: ComponentType; label: string }[] = [
   { value: "MEAL_ALLOWANCE", label: "Uang makan (per sesi)" },
+  { value: "ATTENDANCE_BONUS", label: "Bonus kehadiran (per sesi)" },
   { value: "BONUS_TARGET", label: "Bonus target (per sesi)" },
+  { value: "OVERTIME_BONUS", label: "Bonus lembur (per blok)" },
 ];
 
 function describe(c: SalaryComponentOutput): string {
-  return c.component_type === "MEAL_ALLOWANCE"
-    ? "Uang makan per sesi"
-    : `Bonus jika terjual ≥ ${c.minimum_target} pcs dalam satu sesi`;
+  const need = [
+    c.min_cups > 0 ? `min ${c.min_cups} cup` : "",
+    c.min_hours > 0 ? `kerja ${c.min_hours} jam` : "",
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  switch (c.component_type) {
+    case "MEAL_ALLOWANCE":
+      return need ? `Uang makan per sesi (${need})` : "Uang makan per sesi";
+    case "ATTENDANCE_BONUS":
+      return need ? `Bonus kehadiran per sesi (${need})` : "Bonus kehadiran per sesi";
+    case "BONUS_TARGET":
+      return c.minimum_target === 0
+        ? "Bonus jika mencapai target harian"
+        : `Bonus jika terjual ≥ ${c.minimum_target} pcs dalam satu sesi`;
+    case "OVERTIME_BONUS":
+      return `Bonus lembur per blok jam (target harian tercapai, min ${c.min_cups} cup di jam lembur)`;
+  }
 }
 
 interface RulesCardProps {
@@ -46,6 +63,8 @@ export function RulesCard({ canManage }: RulesCardProps) {
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [type, setType] = React.useState<ComponentType>("MEAL_ALLOWANCE");
   const [target, setTarget] = React.useState("");
+  const [minCups, setMinCups] = React.useState("");
+  const [minHours, setMinHours] = React.useState("");
   const [amount, setAmount] = React.useState("");
   const [formError, setFormError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -71,9 +90,16 @@ export function RulesCard({ canManage }: RulesCardProps) {
 
   async function add() {
     const amt = Number.parseInt(amount || "0", 10);
+    // Empty target on a bonus target = follow the daily target (0).
     const min = type === "BONUS_TARGET" ? Number.parseInt(target || "0", 10) : 0;
-    if (type === "BONUS_TARGET" && !(min >= 1)) {
-      setFormError("Target minimal 1 pcs.");
+    const cups = Number.parseInt(minCups || "0", 10);
+    const hrs = Number.parseInt(minHours || "0", 10);
+    if (type === "OVERTIME_BONUS" && !(cups >= 1)) {
+      setFormError("Isi minimal cup di jam lembur.");
+      return;
+    }
+    if (hrs > 24) {
+      setFormError("Jam kerja maksimal 24.");
       return;
     }
     if (!(amt > 0)) {
@@ -83,9 +109,19 @@ export function RulesCard({ canManage }: RulesCardProps) {
     setSaving(true);
     setFormError(null);
     try {
-      await salaryComponentApi.create({ component_type: type, minimum_target: min, amount: amt });
+      const hasCups = type !== "BONUS_TARGET";
+      const hasHours = type === "MEAL_ALLOWANCE" || type === "ATTENDANCE_BONUS";
+      await salaryComponentApi.create({
+        component_type: type,
+        minimum_target: min,
+        min_cups: hasCups ? cups : 0,
+        min_hours: hasHours ? hrs : 0,
+        amount: amt,
+      });
       toast.success("Aturan ditambahkan");
       setTarget("");
+      setMinCups("");
+      setMinHours("");
       setAmount("");
       await reload();
     } catch (err) {
@@ -100,7 +136,8 @@ export function RulesCard({ canManage }: RulesCardProps) {
       <CardHeader>
         <CardTitle>Aturan gaji</CardTitle>
         <CardDescription>
-          Komisi per item diatur di halaman Item. Di sini uang makan dan bonus target.
+          Komisi per cup diatur di halaman Item dan varian. Di sini uang makan, kehadiran, bonus
+          target, dan lembur.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -142,7 +179,7 @@ export function RulesCard({ canManage }: RulesCardProps) {
 
         {canManage ? (
           <div className="space-y-3">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-4">
               <div className="space-y-2">
                 <Label htmlFor="rule-type">Jenis</Label>
                 <Select<string>
@@ -168,8 +205,32 @@ export function RulesCard({ canManage }: RulesCardProps) {
                   <Input
                     id="rule-target"
                     inputMode="numeric"
+                    placeholder="Target harian"
                     value={target}
                     onChange={(e) => setTarget(e.target.value.replace(/\D/g, ""))}
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="rule-cups">
+                    {type === "OVERTIME_BONUS" ? "Min cup di jam lembur" : "Min cup"}
+                  </Label>
+                  <Input
+                    id="rule-cups"
+                    inputMode="numeric"
+                    value={minCups}
+                    onChange={(e) => setMinCups(e.target.value.replace(/\D/g, ""))}
+                  />
+                </div>
+              )}
+              {type === "MEAL_ALLOWANCE" || type === "ATTENDANCE_BONUS" ? (
+                <div className="space-y-2">
+                  <Label htmlFor="rule-hours">Min jam kerja</Label>
+                  <Input
+                    id="rule-hours"
+                    inputMode="numeric"
+                    value={minHours}
+                    onChange={(e) => setMinHours(e.target.value.replace(/\D/g, ""))}
                   />
                 </div>
               ) : null}

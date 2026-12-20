@@ -96,7 +96,7 @@ export function OrganizationsView() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Organisasi</h1>
         <p className="text-sm text-muted-foreground">
-          Merchant yang memakai BrewFlow, domainnya, dan penggunanya.
+          Merchant yang memakai KasirBijak, domainnya, dan penggunanya.
         </p>
       </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cartKey, cartLines, cartTotal, setQty } from "@/lib/cart";
+import { cartKey, cartLines, cartRows, cartTotal, setQty } from "@/lib/cart";
 import type { CatalogueItemOutput } from "@/lib/customer-api";
 
 const items: CatalogueItemOutput[] = [
@@ -43,5 +43,21 @@ describe("cart", () => {
   it("totals units and rupiah, ignoring items that left the catalogue", () => {
     const cart = { "matcha|straw": 2, "latte|": 1, "gone|": 4 };
     expect(cartTotal(cart, items)).toEqual({ qty: 3, amount: 78000 });
+  });
+});
+
+describe("cartRows", () => {
+  it("adds names and the variant's extra price", () => {
+    const cart = { [cartKey("matcha", "straw")]: 2, [cartKey("latte")]: 1, [cartKey("gone")]: 3 };
+    expect(cartRows(cart, items)).toEqual([
+      {
+        key: "matcha|straw",
+        itemName: "Matcha",
+        variantName: "Strawberry",
+        qty: 2,
+        unitPrice: 28000,
+      },
+      { key: "latte|", itemName: "Latte", variantName: "", qty: 1, unitPrice: 22000 },
+    ]);
   });
 });
