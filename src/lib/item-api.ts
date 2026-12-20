@@ -52,6 +52,8 @@ export interface ItemOutput {
   /** Points one unit earns a registered customer when it is sold; 0 = none. */
   points_earned: number;
   is_active: boolean;
+  /** Manual position in the organisation's item list; 1 = first. */
+  sort_order: number;
   /** The flavours the item is sold in; empty when it has none. Stock is carried per item. */
   variants: ItemVariantOutput[];
   created_at: string | null;
@@ -97,6 +99,15 @@ export const itemApi = {
 
   async update(id: string, input: UpdateItemInput): Promise<ItemOutput> {
     return unwrap(await api.patch<ItemOutput>(itemById(id), input));
+  },
+
+  /**
+   * Saves the manual order. Items left out of the list follow after it; returns the final order
+   * of all active items.
+   */
+  async reorder(itemIds: string[]): Promise<string[]> {
+    return unwrap(await api.put<{ item_ids: string[] }>(`${ITEMS}/order`, { item_ids: itemIds }))
+      .item_ids;
   },
 
   /** Returns the backend's confirmation message. */
