@@ -1,15 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { toast } from "sonner";
-import { useAuth } from "@/components/auth-provider";
 import { errorMessage } from "@/lib/api";
 import { cartLines, cartTotal, type Cart } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import { itemApi, type ItemOutput } from "@/lib/item-api";
 import { orderApi, type PaymentMethod } from "@/lib/order-api";
-import { stockSessionApi, type StockSessionOutput } from "@/lib/stock-session-api";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,14 +14,10 @@ import { CartPanel } from "./cart-panel";
 import { ItemGrid } from "./item-grid";
 
 type Load =
-  | { kind: "loading" }
-  | { kind: "error"; message: string }
-  | { kind: "ok"; items: ItemOutput[]; session: StockSessionOutput | null };
+  { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; items: ItemOutput[] };
 
 /** Cashier: pick items, choose a payment method and record a walk-in order. */
 export function CashierView() {
-  const { can } = useAuth();
-  const manageAll = can("order.manage_all");
   const [load, setLoad] = React.useState<Load>({ kind: "loading" });
   const [search, setSearch] = React.useState("");
   const [cart, setCart] = React.useState<Cart>({});
@@ -35,12 +28,9 @@ export function CashierView() {
   const fetchData = React.useCallback(async (signal?: AbortSignal) => {
     setLoad({ kind: "loading" });
     try {
-      const [items, sessions] = await Promise.all([
-        itemApi.list({ is_active: true, page_size: 100 }, signal),
-        stockSessionApi.list({ status: "OPEN", page_size: 1 }, signal),
-      ]);
+      const items = await itemApi.list({ is_active: true, page_size: 100 }, signal);
       if (signal?.aborted) return;
-      setLoad({ kind: "ok", items: items.items, session: sessions.items[0] ?? null });
+      setLoad({ kind: "ok", items: items.items });
     } catch (err) {
       if (signal?.aborted) return;
       setLoad({ kind: "error", message: errorMessage(err, "Tidak dapat memuat item.") });
@@ -54,15 +44,13 @@ export function CashierView() {
   }, [fetchData]);
 
   const items = React.useMemo(() => (load.kind === "ok" ? load.items : []), [load]);
-  const session = load.kind === "ok" ? load.session : null;
   const total = cartTotal(cart, items);
   const visible = items.filter((it) => it.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   async function submit() {
     setSubmitting(true);
     try {
-      const order = await orderApi.create({
-        stock_session_id: manageAll ? session?.id : undefined,
+      const order = await orderApi.createCashier({
         payment_method: payment,
         notes: notes.trim() || undefined,
         items: cartLines(cart),
@@ -103,14 +91,6 @@ export function CashierView() {
         </div>
       ) : (
         <>
-          {!session ? (
-            <div role="status" className="rounded-lg border bg-card p-3 text-sm">
-              Belum ada sesi stok yang terbuka, jadi pesanan belum bisa dibuat.{" "}
-              <Link href="/admin/stock-sessions" className="font-medium text-primary underline">
-                Mulai sesi stok
-              </Link>
-            </div>
-          ) : null}
           <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
             <div className="space-y-4">
               <Input
@@ -135,7 +115,7 @@ export function CashierView() {
               notes={notes}
               onNotes={setNotes}
               total={total.amount}
-              canSubmit={total.qty > 0 && !!session}
+              canSubmit={total.qty > 0}
               submitting={submitting}
               onSubmit={() => void submit()}
             />

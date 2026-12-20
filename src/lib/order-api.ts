@@ -56,6 +56,12 @@ export interface CreateOrderInput {
   items: OrderLineInput[];
 }
 
+export interface CashierOrderInput {
+  payment_method: PaymentMethod;
+  notes?: string;
+  items: OrderLineInput[];
+}
+
 export interface PickupOrderInput {
   /** How the customer paid at pickup. */
   payment_method: PaymentMethod;
@@ -89,5 +95,10 @@ export const orderApi = {
   /** Record a walk-in sale. 409 when the stock session is closed or the driver has no open one. */
   async create(input: CreateOrderInput): Promise<OrderOutput> {
     return unwrap(await api.post<OrderOutput>(ROOT, input));
+  },
+
+  /** Cashier sale: no stock session; completed and paid at once (order.create). */
+  async createCashier(input: CashierOrderInput): Promise<OrderOutput> {
+    return unwrap(await api.post<OrderOutput>(`${ROOT}/cashier`, input));
   },
 };
