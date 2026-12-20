@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   ChevronLeftIcon,
+  ArrowUpDownIcon,
   ChevronRightIcon,
   LayersIcon,
   PlusIcon,
@@ -21,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { CategoriesDialog } from "./categories-dialog";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import { ItemFormDialog } from "./item-form-dialog";
+import { ReorderItemsDialog } from "./reorder-items-dialog";
 import { ItemsTable, type ListState } from "./items-table";
 import { VariantsDialog } from "./variants-dialog";
 
@@ -42,6 +44,7 @@ export function ItemsView() {
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [categoriesOpen, setCategoriesOpen] = React.useState(false);
   const [variantsOpen, setVariantsOpen] = React.useState(false);
+  const [reorderOpen, setReorderOpen] = React.useState(false);
 
   // A new search starts from page 1.
   React.useEffect(() => setPage(1), [debouncedSearch]);
@@ -139,6 +142,12 @@ export function ItemsView() {
               Varian
             </Button>
             {canManage ? (
+              <Button variant="outline" onClick={() => setReorderOpen(true)}>
+                <ArrowUpDownIcon aria-hidden />
+                Atur urutan
+              </Button>
+            ) : null}
+            {canManage ? (
               <Button onClick={() => openForm(null)}>
                 <PlusIcon aria-hidden />
                 Tambah item
@@ -224,6 +233,11 @@ export function ItemsView() {
           void fetchVariants();
           void fetchList();
         }}
+      />
+      <ReorderItemsDialog
+        open={reorderOpen}
+        onOpenChange={setReorderOpen}
+        onSaved={() => void fetchList()}
       />
       <ConfirmDeleteDialog
         open={deleteOpen}
