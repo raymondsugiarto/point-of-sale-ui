@@ -19,9 +19,9 @@ function carried(over: Partial<StockSessionItemOutput>): StockSessionItemOutput 
 }
 
 const matcha = [
-  { id: "straw", name: "Strawberry", is_active: true, extra_price: 3000 },
-  { id: "caramel", name: "Caramel", is_active: true, extra_price: 0 },
-  { id: "old", name: "Lama", is_active: false, extra_price: 0 },
+  { id: "straw", name: "Strawberry", is_active: true, extra_price: 3000, commission: null },
+  { id: "caramel", name: "Caramel", is_active: true, extra_price: 0, commission: null },
+  { id: "old", name: "Lama", is_active: false, extra_price: 0, commission: null },
 ];
 
 describe("closeGroups", () => {

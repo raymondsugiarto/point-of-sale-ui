@@ -5,7 +5,6 @@ import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { ApiError, errorMessage } from "@/lib/api";
 import { driverApi, type DriverOutput } from "@/lib/driver-api";
-import { formatDate, formatRupiah } from "@/lib/format";
 import { payrollApi, type PayrollPreviewOutput } from "@/lib/payroll-api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,14 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { PreviewTable } from "./preview-table";
 
 interface RunCardProps {
   onSaved: () => void;
@@ -211,49 +203,5 @@ export function RunCard({ onSaved }: RunCardProps) {
         {error ? <FieldError role="alert">{error}</FieldError> : null}
       </CardContent>
     </Card>
-  );
-}
-
-function PreviewTable({ preview }: { preview: PayrollPreviewOutput }) {
-  if (preview.session_count === 0) {
-    return (
-      <p className="rounded-md bg-muted px-4 py-6 text-center text-sm text-muted-foreground">
-        Tidak ada sesi yang belum dibayar pada periode ini.
-      </p>
-    );
-  }
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Tanggal</TableHead>
-          <TableHead className="text-right">Terjual</TableHead>
-          <TableHead className="text-right">Komisi</TableHead>
-          <TableHead className="text-right">Uang makan</TableHead>
-          <TableHead className="text-right">Bonus</TableHead>
-          <TableHead className="text-right">Total</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {preview.sessions.map((s) => (
-          <TableRow key={s.stock_session_id}>
-            <TableCell>{formatDate(s.session_date)}</TableCell>
-            <TableCell className="text-right">{s.sold_qty}</TableCell>
-            <TableCell className="text-right">{formatRupiah(s.commission)}</TableCell>
-            <TableCell className="text-right">{formatRupiah(s.meal_allowance)}</TableCell>
-            <TableCell className="text-right">{formatRupiah(s.bonus_target)}</TableCell>
-            <TableCell className="text-right">{formatRupiah(s.total)}</TableCell>
-          </TableRow>
-        ))}
-        <TableRow className="font-semibold">
-          <TableCell>{preview.session_count} sesi</TableCell>
-          <TableCell className="text-right">{preview.total_sold_qty}</TableCell>
-          <TableCell className="text-right">{formatRupiah(preview.total_commission)}</TableCell>
-          <TableCell className="text-right">{formatRupiah(preview.total_meal_allowance)}</TableCell>
-          <TableCell className="text-right">{formatRupiah(preview.total_bonus_target)}</TableCell>
-          <TableCell className="text-right">{formatRupiah(preview.total_salary)}</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
   );
 }

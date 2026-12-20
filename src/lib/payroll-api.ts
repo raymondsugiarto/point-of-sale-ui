@@ -2,13 +2,18 @@ import { api, unwrap, type ListOutput, type PaginationInput } from "@/lib/api";
 
 // Types mirror the backend DTOs exactly (names and snake_case fields). Money is whole rupiah.
 
-export type ComponentType = "MEAL_ALLOWANCE" | "BONUS_TARGET";
+export type ComponentType =
+  "MEAL_ALLOWANCE" | "BONUS_TARGET" | "ATTENDANCE_BONUS" | "OVERTIME_BONUS";
 
 export interface SalaryComponentOutput {
   id: string;
   component_type: ComponentType;
-  /** Units a session must sell for a bonus tier; 0 for the meal allowance. */
+  /** Units a session must sell for a bonus tier; 0 = the daily target (BONUS_TARGET) or n/a. */
   minimum_target: number;
+  /** Cups required (overtime: cups sold during overtime). */
+  min_cups: number;
+  /** Hours worked required; only meal allowance and attendance bonus. */
+  min_hours: number;
   amount: number;
   created_at: string | null;
   updated_at: string | null;
@@ -17,13 +22,28 @@ export interface SalaryComponentOutput {
 export interface CreateSalaryComponentInput {
   component_type: ComponentType;
   minimum_target: number;
+  min_cups?: number;
+  min_hours?: number;
   amount: number;
 }
 
 export interface UpdateSalaryComponentInput {
   minimum_target?: number;
+  min_cups?: number;
+  min_hours?: number;
   amount?: number;
 }
+
+export interface PayrollSettingsOutput {
+  daily_target: number;
+  commission_start_cup: number;
+  overtime_after_hours: number;
+  overtime_block_hours: number;
+  /** True while nothing has been saved yet. */
+  is_default: boolean;
+}
+
+export type PayrollSettingsInput = Omit<PayrollSettingsOutput, "is_default">;
 
 export interface PayrollSessionOutput {
   stock_session_id: string;
@@ -33,6 +53,10 @@ export interface PayrollSessionOutput {
   commission: number;
   meal_allowance: number;
   bonus_target: number;
+  attendance_bonus: number;
+  overtime_bonus: number;
+  worked_minutes: number;
+  overtime_qty: number;
   total: number;
 }
 
@@ -47,6 +71,8 @@ export interface PayrollOutput {
   total_commission: number;
   total_meal_allowance: number;
   total_bonus_target: number;
+  total_attendance_bonus: number;
+  total_overtime_bonus: number;
   total_salary: number;
   paid_amount: number;
   remaining_amount: number;
@@ -65,6 +91,8 @@ export interface PayrollPreviewOutput {
   total_commission: number;
   total_meal_allowance: number;
   total_bonus_target: number;
+  total_attendance_bonus: number;
+  total_overtime_bonus: number;
   total_salary: number;
   sessions: PayrollSessionOutput[];
 }
@@ -119,6 +147,17 @@ export const salaryComponentApi = {
 
   async remove(id: string): Promise<string> {
     return (await api.delete(componentById(id))).message;
+  },
+};
+
+export const payrollSettingsApi = {
+  async get(signal?: AbortSignal): Promise<PayrollSettingsOutput> {
+    return unwrap(await api.get<PayrollSettingsOutput>("/payroll-settings", { signal }));
+  },
+
+  /** Full replace: all four fields are required. */
+  async save(input: PayrollSettingsInput): Promise<PayrollSettingsOutput> {
+    return unwrap(await api.put<PayrollSettingsOutput>("/payroll-settings", input));
   },
 };
 
