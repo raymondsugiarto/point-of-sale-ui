@@ -32,6 +32,7 @@ const ROUTE_RULES: RouteRule[] = [
   { path: "/admin/stock-sessions", codes: ["stock_session.read", "stock_session.manage"] },
   { path: "/admin/points", codes: ["point_config.read", "point_config.manage"] },
   { path: "/admin/rewards", codes: ["reward.read", "reward.manage"] },
+  { path: "/admin/cashier", codes: ["order.create"] },
   { path: "/admin/orders", codes: ["order.read"] },
   { path: "/admin/customers", codes: ["customer.read"] },
   { path: "/admin/drivers", codes: ["user.read", "user.manage"] },

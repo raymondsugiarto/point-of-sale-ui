@@ -42,3 +42,31 @@ export function cartTotal(
   }
   return { qty, amount };
 }
+
+export interface CartRow {
+  key: string;
+  itemName: string;
+  variantName: string;
+  qty: number;
+  unitPrice: number;
+}
+
+/** The cart lines with names and prices for display; lines of items no longer listed are skipped. */
+export function cartRows(cart: Cart, items: CatalogueItemOutput[]): CartRow[] {
+  const rows: CartRow[] = [];
+  for (const [key, qty] of Object.entries(cart)) {
+    if (qty <= 0) continue;
+    const [itemId = "", variantId = ""] = key.split("|");
+    const item = items.find((it) => it.id === itemId);
+    if (!item) continue;
+    const variant = item.variants.find((v) => v.id === variantId);
+    rows.push({
+      key,
+      itemName: item.name,
+      variantName: variant?.name ?? "",
+      qty,
+      unitPrice: item.price + (variant?.extra_price ?? 0),
+    });
+  }
+  return rows;
+}
