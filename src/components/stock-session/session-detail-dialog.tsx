@@ -55,8 +55,9 @@ export function SessionDetailDialog({
   const [full, setFull] = React.useState<StockSessionOutput | null>(null);
   // Total sold per item typed at closing; what is not yet recorded as a sale becomes one order.
   const [sold, setSold] = React.useState<Record<string, string>>({});
-  // The variants each item is sold in, to split the closing totals by variant.
+  // The variants and manual sort order of each item, to split and order closing rows.
   const [offered, setOffered] = React.useState<Record<string, ItemVariantOutput[]>>({});
+  const [itemOrders, setItemOrders] = React.useState<Record<string, number>>({});
   const [method, setMethod] = React.useState<PaymentMethod>("CASH");
   // The sales money the driver reports at closing (digits only).
   const [reported, setReported] = React.useState("");
@@ -74,8 +75,14 @@ export function SessionDetailDialog({
     const ctrl = new AbortController();
     itemApi
       .list({ page_size: 100 }, ctrl.signal)
-      .then((out) => setOffered(Object.fromEntries(out.items.map((it) => [it.id, it.variants]))))
-      .catch(() => setOffered({}));
+      .then((out) => {
+        setOffered(Object.fromEntries(out.items.map((it) => [it.id, it.variants])));
+        setItemOrders(Object.fromEntries(out.items.map((it) => [it.id, it.sort_order])));
+      })
+      .catch(() => {
+        setOffered({});
+        setItemOrders({});
+      });
     stockSessionApi
       .get(id, ctrl.signal)
       .then(setFull)
@@ -92,8 +99,8 @@ export function SessionDetailDialog({
   }
 
   const groups = React.useMemo(
-    () => (full ? closeGroups(full.items, offered) : []),
-    [full, offered],
+    () => (full ? closeGroups(full.items, offered, itemOrders) : []),
+    [full, offered, itemOrders],
   );
 
   // Close Shift: sales not yet recorded become one walk-in order, the rest of what was carried
@@ -148,7 +155,7 @@ export function SessionDetailDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>
               Sesi {session ? formatDate(session.session_date) : ""} · {session?.driver_name}

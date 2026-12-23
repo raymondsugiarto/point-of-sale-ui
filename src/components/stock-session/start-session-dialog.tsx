@@ -57,7 +57,12 @@ export function StartSessionDialog({
   const [saving, setSaving] = React.useState(false);
   const view = useItemView();
   const shown = React.useMemo(
-    () => sortItems(items ?? [], view.sort, (it) => ({ name: it.name, price: it.price })),
+    () =>
+      sortItems(items ?? [], view.sort, (it) => ({
+        name: it.name,
+        price: it.price,
+        order: it.sort_order,
+      })),
     [items, view.sort],
   );
 

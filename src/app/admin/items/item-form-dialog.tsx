@@ -126,8 +126,9 @@ export function ItemFormDialog({
       variants:
         item?.variants.map((v) => ({
           variant_id: v.id,
-          extra_price: v.extra_price,
-          commission: v.commission === null ? "" : String(v.commission),
+          extra_price: v.extra_price ?? 0,
+          commission:
+            v.commission === null || v.commission === undefined ? "" : String(v.commission),
         })) ?? [],
     });
   }, [open, item, reset]);

@@ -20,6 +20,8 @@ export interface CloseRow {
 export interface CloseGroup {
   item: StockSessionItemOutput;
   rows: CloseRow[];
+  /** Manual catalogue position from /items (1 = first); undefined when unavailable. */
+  sortOrder?: number;
 }
 
 /**
@@ -29,13 +31,16 @@ export interface CloseGroup {
 export function closeGroups(
   items: StockSessionItemOutput[],
   offered: Record<string, ItemVariantOutput[]>,
+  orders: Record<string, number> = {},
 ): CloseGroup[] {
   return items.map((item) => {
+    const sortOrder = orders[item.item_id];
     const active = (offered[item.item_id] ?? []).filter((v) => v.is_active);
     const recorded = new Map(item.sold_variants.map((s) => [s.variant_id, s]));
     if (active.length === 0 && ![...recorded.keys()].some((id) => id !== "")) {
       return {
         item,
+        sortOrder,
         rows: [row(item.item_id, "", "", item.sold_qty, false)],
       };
     }
@@ -46,7 +51,7 @@ export function closeGroups(
       if (active.some((v) => v.id === s.variant_id)) continue;
       rows.push(row(item.item_id, s.variant_id, s.variant_name || "Tanpa varian", s.qty, true));
     }
-    return { item, rows };
+    return { item, sortOrder, rows };
   });
 }
 

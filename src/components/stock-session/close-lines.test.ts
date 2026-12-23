@@ -34,6 +34,18 @@ describe("closeGroups", () => {
     expect(groups[1]?.rows[0]?.variantId).toBe("");
   });
 
+  it("attaches manual sortOrder from the item catalogue", () => {
+    const groups = closeGroups(
+      [carried({ item_id: "latte", item_name: "Latte" }), carried({})],
+      { matcha },
+      { matcha: 1, latte: 2 },
+    );
+    expect(groups.map((g) => [g.item.item_id, g.sortOrder])).toEqual([
+      ["latte", 2],
+      ["matcha", 1],
+    ]);
+  });
+
   it("keeps variants sold earlier that are no longer offered, as fixed rows", () => {
     const groups = closeGroups(
       [
